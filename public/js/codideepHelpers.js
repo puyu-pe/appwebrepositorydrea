@@ -489,21 +489,22 @@ function ajaxCrudNotify(response)
 	var messages=ajaxCrudMessages(response).join('<br>');
 	var type=response!=null && response.type!=null ? response.type : 'error';
 
-	if(type=='success')
+	var success=type=='success';
+	var notice=new PNotify(
 	{
-		successNote('Operación correcta', messages);
+		title : success ? 'Operación correcta' : 'No se pudo proceder',
+		text : messages,
+		type : success ? 'info' : (type=='notice' ? 'warning' : 'error'),
+		delay : success ? 3000 : 6000
+	});
 
-		return;
-	}
-
-	if(type=='notice')
+	notice.get().on('click', function(event)
 	{
-		warningNote('No se pudo proceder', messages);
-
-		return;
-	}
-
-	errorNote('No se pudo proceder', messages);
+		if(!$(event.target).closest('a, button, input, select, textarea, [role="button"], .ui-pnotify-closer, .ui-pnotify-sticker').length)
+		{
+			notice.remove();
+		}
+	});
 }
 
 function ajaxCrudReload(response, options)
